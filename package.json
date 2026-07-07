@@ -1,0 +1,20 @@
+{
+  "name": "integration-city",
+  "private": true,
+  "version": "0.1.0",
+  "description": "MuleSoft Anypoint environments visualized as futuristic pixel-art cities",
+  "workspaces": [
+    "shared",
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,web -c blue,magenta \"npm run dev -w server\" \"npm run dev -w web\"",
+    "dev:mock": "concurrently -n server,web -c blue,magenta \"npm run dev:mock -w server\" \"npm run dev -w web\"",
+    "build": "npm run build -w web && npm run typecheck -w server",
+    "test": "npm run test -w server && npm run test -w web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

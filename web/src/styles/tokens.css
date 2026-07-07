@@ -1,0 +1,45 @@
+/*
+ * Design tokens — one set per theme, switched via [data-theme] on <html>.
+ * Both the UI chrome and the sky read these; the pixel-art city palette
+ * lives in city/palette.ts and is switched by the same toggle.
+ */
+
+:root,
+:root[data-theme='night'] {
+  --bg: #0b0e1a;
+  --panel: rgba(16, 20, 38, 0.88);
+  --panel-border: rgba(78, 231, 255, 0.28);
+  --fg: #e8ecff;
+  --fg-muted: #8b93b8;
+  --accent: #37f3ff;
+  --accent-2: #ff4fd8;
+  --glow: 0 0 12px rgba(55, 243, 255, 0.45), 0 0 32px rgba(55, 243, 255, 0.15);
+  --glow-strong: 0 0 6px rgba(55, 243, 255, 0.8), 0 0 24px rgba(55, 243, 255, 0.4);
+  --danger: #ff3355;
+  --ok: #7dff6a;
+  --warn: #ffd94f;
+  --chip-running: #123c2a;
+  --chip-running-fg: #7dff6a;
+  --sky-transition: 1.2s;
+}
+
+:root[data-theme='day'] {
+  --bg: #cfe0f0;
+  --panel: rgba(244, 248, 255, 0.9);
+  --panel-border: rgba(26, 108, 138, 0.35);
+  --fg: #1c2340;
+  --fg-muted: #5a6284;
+  --accent: #0899b8;
+  --accent-2: #c22a97;
+  --glow: 0 1px 4px rgba(28, 35, 64, 0.18);
+  --glow-strong: 0 1px 6px rgba(28, 35, 64, 0.3);
+  --danger: #d42a48;
+  --ok: #2a8a3e;
+  --warn: #a8830a;
+  --chip-running: #d9f3de;
+  --chip-running-fg: #1d6e30;
+}
+
+* {
+  box-sizing: border-box;
+}
