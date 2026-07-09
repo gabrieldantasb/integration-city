@@ -123,7 +123,12 @@ export class CityRenderer {
       envChanged ||
       this.layout === null ||
       layout.lots.length !== this.layout.lots.length ||
-      layout.lots.some((lot, i) => lot.appId !== this.layout!.lots[i]?.appId);
+      layout.lots.some((lot, i) => {
+        const prev = this.layout!.lots[i];
+        return (
+          lot.appId !== prev?.appId || lot.floors !== prev?.floors || lot.width !== prev?.width
+        );
+      });
 
     this.envId = envId;
     this.layout = layout;

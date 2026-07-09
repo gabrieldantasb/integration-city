@@ -23,6 +23,20 @@ interface OrgInfo {
   username: string;
 }
 
+/** Runs `fn` over `items` with at most `limit` in flight, to stay within Anypoint rate limits. */
+async function mapWithConcurrency<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  async function worker() {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i]!);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+
 export async function registerApiRoutes(app: FastifyInstance, ctx: RouteContext) {
   const cache = new TtlCache();
 
@@ -85,7 +99,24 @@ export async function registerApiRoutes(app: FastifyInstance, ctx: RouteContext)
       TTL.deployments,
       () => ctx.source.deployments(sessionId, org.organizationId, req.params.envId),
     );
-    return (raw.items ?? []).map(normalizeApp);
+    const items = raw.items ?? [];
+    // The list endpoint doesn't carry vCores/replica counts (CloudHub 2.0
+    // only returns those on the per-deployment detail endpoint) — fetch
+    // detail per app, sharing the same cache entries the app-detail view
+    // and logs already populate, so buildings size correctly by replicas.
+    const detailed = await mapWithConcurrency(items, 6, async (item) => {
+      try {
+        const detail = await cache.getOrFetch(
+          `${sessionId}:deployment:${req.params.envId}:${item.id}`,
+          TTL.deploymentDetail,
+          () => ctx.source.deployment(sessionId, org.organizationId, req.params.envId, item.id),
+        );
+        return detail ?? item;
+      } catch {
+        return item;
+      }
+    });
+    return detailed.map(normalizeApp);
   });
 
   app.get<{ Params: { envId: string; appId: string } }>(
